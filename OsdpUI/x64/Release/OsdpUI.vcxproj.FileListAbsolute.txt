@@ -1,0 +1,2 @@
+d:\Claude project\OsdpManager\OsdpUI\x64\Release\OsdpUI.vcxproj.AssemblyReference.cache
+C:\Users\HR\Downloads\OsdpManager\OsdpManager\OsdpUI\x64\Release\OsdpUI.vcxproj.AssemblyReference.cache
