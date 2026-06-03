@@ -1,6 +1,11 @@
-#include "pch.h"
+#ifdef _WIN32
+    #include "pch.h"
+    #include "SerialChannel.h"
+#else
+    #include "pch_linux.h"
+    #include "SerialChannel_linux.h"
+#endif
 #include "OsdpManager.h"
-#include "SerialChannel.h"
 #include "FileLogger.h"
 #include <osdp.h>
 

@@ -10,28 +10,50 @@ if(UNIX AND NOT APPLE)
     set(LINUX TRUE)
 endif()
 
-# Find libosdp
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBOSDP REQUIRED libosdp)
+# Find libosdp - try pkg-config first, fallback to manual search
+find_package(PkgConfig QUIET)
+if(PKG_CONFIG_FOUND)
+    pkg_check_modules(LIBOSDP QUIET libosdp)
+endif()
 
-message(STATUS "libosdp: ${LIBOSDP_VERSION}")
-message(STATUS "include dirs: ${LIBOSDP_INCLUDE_DIRS}")
-message(STATUS "libraries: ${LIBOSDP_LIBRARIES}")
+# Fallback if pkg-config didn't find it
+if(NOT LIBOSDP_FOUND)
+    find_path(OSDP_INCLUDE_DIR osdp.h PATHS /usr/local/include /usr/include NO_DEFAULT_PATH)
+    find_library(OSDP_LIBRARY osdp PATHS /usr/local/lib /usr/lib NO_DEFAULT_PATH)
+    if(OSDP_INCLUDE_DIR AND OSDP_LIBRARY)
+        set(LIBOSDP_INCLUDE_DIRS ${OSDP_INCLUDE_DIR})
+        set(LIBOSDP_LIBRARIES ${OSDP_LIBRARY})
+        set(LIBOSDP_FOUND TRUE)
+    endif()
+else()
+    set(OSDP_INCLUDE_DIR ${LIBOSDP_INCLUDE_DIRS})
+    set(OSDP_LIBRARY ${LIBOSDP_LIBRARIES})
+endif()
 
-# Sources
+message(STATUS "libosdp found: ${LIBOSDP_FOUND}")
+if(LIBOSDP_FOUND)
+    message(STATUS "  include: ${LIBOSDP_INCLUDE_DIRS}")
+    message(STATUS "  libraries: ${LIBOSDP_LIBRARIES}")
+endif()
+
+# Platform-specific sources
 if(LINUX)
     set(SERIAL_SRC SerialChannel_linux.cpp)
     set(PCH_HEADER pch_linux.h)
+    set(PCH_SRC pch_linux.cpp)
+    set(FILELOGGER_SRC FileLogger_linux.cpp)
 else()
     set(SERIAL_SRC SerialChannel.cpp)
     set(PCH_HEADER pch.h)
+    set(PCH_SRC pch.cpp)
+    set(FILELOGGER_SRC FileLogger.cpp)
 endif()
 
 add_library(osdpcore STATIC
     OsdpManager.cpp
     ${SERIAL_SRC}
-    FileLogger.cpp
-    pch.cpp
+    ${FILELOGGER_SRC}
+    ${PCH_SRC}
 )
 
 target_include_directories(osdpcore PRIVATE
@@ -50,11 +72,6 @@ target_compile_definitions(osdpcore PRIVATE
 
 if(LINUX)
     target_compile_definitions(osdpcore PRIVATE LINUX=1)
-endif()
-
-# Precompiled header
-if(MSVC)
-    target_precompile_definitions(osdpcore PRIVATE _WIN32)
 endif()
 
 # Install

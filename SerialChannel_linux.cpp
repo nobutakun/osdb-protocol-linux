@@ -92,14 +92,15 @@ std::vector<std::string> SerialChannel::ListPorts() {
     glob("/dev/ttyUSB*", GLOB_NOSORT, NULL, &glob_result);
     for(size_t i = 0; i < glob_result.gl_pathc; i++)
         ports.push_back(glob_result.gl_pathv[i]);
+    globfree(&glob_result);
 
     glob("/dev/ttyACM*", GLOB_NOSORT, NULL, &glob_result);
     for(size_t i = 0; i < glob_result.gl_pathc; i++)
         ports.push_back(glob_result.gl_pathv[i]);
+    globfree(&glob_result);
 
     if (access("/dev/ttyAMA0", F_OK | R_OK | W_OK) == 0) ports.push_back("/dev/ttyAMA0");
     if (access("/dev/ttyS0", F_OK | R_OK | W_OK) == 0) ports.push_back("/dev/ttyS0");
 
-    globfree(&glob_result);
     return ports;
 }
